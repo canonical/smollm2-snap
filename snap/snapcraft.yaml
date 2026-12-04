@@ -143,15 +143,6 @@ parts:
       - on amd64:
           - clinfo # Intel GPU vRAM detection
 
-  intel-opencl-icd:
-    source: https://github.com/canonical/intel-compute-runtime-bundle.git
-    source-tag: 26.22.38646.4
-    plugin: make
-    make-parameters:
-      - BUNDLE=intel-opencl-icd
-    build-packages:
-      - wget
-
   # Used for NVIDIA vRAM and CUDA Capability detection.
   # Only the binary is included to avoid staging libraries, which should instead be provided by the host through the opengl interface.
   cli-nvidia-smi:
@@ -253,8 +244,8 @@ parts:
   # ovms/bin/ovms-env adds ../gpu-runtime to the library path and sets OCL_ICD_VENDORS.
   openvino-model-server:
     plugin: dump
-    source: https://github.com/canonical/openvino-model-server-snap/releases/download/2026.4.1-rev3/openvino-model-server-2404_2026.4.1_amd64.tar.gz
-    source-checksum: sha256/f75ba764f17bca5d29655ab54010374d562ba086661fc8c9180598a485e730f6
+    source: &ovms-tarball https://github.com/canonical/openvino-model-server-snap/releases/download/2026.4.1-rev5/openvino-model-server-2404_amd64.tar.gz
+    source-checksum: &ovms-tarball-checksum sha256/b9de52fc7afbf6c58cbcf8fda6eed13805a2d9cbc11b641f301e4b6236ddec34
     organize:
       "*": (component/openvino-model-server)
     override-pull: &amd64-only |
@@ -272,6 +263,28 @@ parts:
       fi
     override-stage: *amd64-only
     override-prime: *amd64-only
+
+  # The bare minimum of the GPU runtime for clinfo in the snap itself (not in
+  # the component), so the CLI can report the Intel GPU and its vRAM.
+  # Built from the intel-compute-runtime-bundle tag that the OVMS tarball's
+  # gpu-runtime/ was built from (gpu-runtime/VERSION), so the two always match
+  # and only the tarball needs bumping.
+  intel-opencl-icd:
+    plugin: nil
+    source: *ovms-tarball
+    source-checksum: *ovms-tarball-checksum
+    build-packages:
+      - git
+      - wget
+    override-pull: *amd64-only
+    override-build: |
+      if [ "$CRAFT_ARCH_BUILD_FOR" = "amd64" ]; then
+        tag=$(cat gpu-runtime/VERSION)
+        git clone --depth 1 --branch "$tag" \
+          https://github.com/canonical/intel-compute-runtime-bundle.git bundle
+        make -C bundle -j"$CRAFT_PARALLEL_BUILD_COUNT" BUNDLE=intel-opencl-icd
+        make -C bundle install BUNDLE=intel-opencl-icd DESTDIR="$CRAFT_PART_INSTALL"
+      fi
 
   notice:
     plugin: nil
