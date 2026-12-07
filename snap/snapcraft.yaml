@@ -105,36 +105,37 @@ parts:
       set -eo pipefail
       cli_version=$($CRAFT_STAGE/bin/modelctl version --format=json | jq .cli --raw-output)
       git_hash=$(git -C "$SNAPCRAFT_PROJECT_DIR" describe --always)
-      craftctl set version="${cli_version#v}+${git_hash}"
-  cli:
-    source:
-      - on amd64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-amd64.tar.xz
-      - on arm64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-arm64.tar.xz
-    plugin: dump
-    override-build: |
-      # For tab completion
-      ln --symbolic ./modelctl bin/smollm2
+      craftctl set version="dev+${git_hash}"
 
-      craftctl default
+#  cli:
+#    source:
+#      - on amd64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-amd64.tar.xz
+#      - on arm64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-arm64.tar.xz
+#    plugin: dump
+#    override-build: |
+#      # For tab completion
+#      ln --symbolic ./modelctl bin/smollm2
+#
+#      craftctl default
 
   # To build the CLI from source, replace the above part with the following:
   # If the source version is longer than 32 char, replace the versioning line with 'craftctl set version="dev"'
-  # cli:
-  #   # Repo checked out in the same project:
-  #   # source: ./inference-snaps-cli
-  #   # Repo from GitHub:
-  #   source: https://github.com/canonical/inference-snaps-cli.git
-  #   source-branch: <branch>
-  #   plugin: go
-  #   build-snaps:
-  #     - go/1.26/stable
-  #   override-build: |
-  #     craftctl default
+  cli:
+    # Repo checked out in the same project:
+    # source: ./inference-snaps-cli
+    # Repo from GitHub:
+    source: https://github.com/canonical/inference-snaps.git
+    source-branch: IENG-2913-merge-file-parts
+    source-subdir: modelctl
+    plugin: go
+    build-snaps:
+      - go/1.26/stable
+    override-build: |
+      craftctl default
 
-  #     # For tab completion
-  #     mkdir -p $CRAFT_PART_INSTALL/bin
-  #     cp completer/snap.bash $CRAFT_PART_INSTALL/bin/snap-completer.bash
-  #     ln --symbolic ./modelctl $CRAFT_PART_INSTALL/bin/smollm2
+      # For tab completion
+      cp "$CRAFT_PART_SRC/modelctl/completer/snap.bash" "$CRAFT_PART_INSTALL/bin/snap-completer.bash"
+      ln --symbolic ./modelctl "$CRAFT_PART_INSTALL/bin/smollm2"
 
   cli-lspci:
     plugin: nil
@@ -202,14 +203,21 @@ parts:
   model-weights:
     plugin: cmake # an out-of-source plugin to reduce copies on disk
     source: model-weights
-    override-build:
-      cp -rf --archive --link --no-dereference ${CRAFT_PART_SRC}/* ${CRAFT_PART_INSTALL}
+    override-build: |
+      set -e
+      cp -rf --archive --link --no-dereference "$CRAFT_PART_SRC"/* "$CRAFT_PART_INSTALL"
+
+      ov_dir="$CRAFT_PART_INSTALL/smollm2-360m-int8-ov"
+      mv -- "$ov_dir/openvino_model-00002-of-00002.bin" "$CRAFT_PART_INSTALL/"
+      mkdir -p -- "$ov_dir-1-of-2"
+      mv -- "$ov_dir"/* "$ov_dir-1-of-2/"
     organize:
       "llamacpp/*": (component/llamacpp)
       "llamacpp-cuda/*": (component/llamacpp-cuda)
       "smollm2-135m-q4-k-m-gguf/*": (component/smollm2-135m-q4-k-m-gguf)
-      "smollm2-360m-int8-ov/*": (component/smollm2-360m-int8-ov)
-      
+      "openvino_model-00002-of-00002.bin": (component/smollm2-360m-int8-ov-2-of-2)
+      "smollm2-360m-int8-ov-1-of-2": (component/smollm2-360m-int8-ov-1-of-2)
+
     prime:
       # Exclude everything not explicitly organized
       - -*
@@ -297,10 +305,15 @@ components:
     summary: SmolLM2 135M Instruct Q4_K_M GGUF
     description: Model weights for SmolLM2 135M Instruct in GGUF format
 
-  smollm2-360m-int8-ov:
+  smollm2-360m-int8-ov-1-of-2:
     type: standard
-    summary: SmolLM2 360M Instruct INT8 OpenVINO
-    description: Model weights for SmolLM2 360M Instruct in OpenVINO INT8 format
+    summary: SmolLM2 360M Instruct INT8 OpenVINO (part 1 of 2)
+    description: OpenVINO model files and the first model weights segment
+
+  smollm2-360m-int8-ov-2-of-2:
+    type: standard
+    summary: SmolLM2 360M Instruct INT8 OpenVINO (part 2 of 2)
+    description: Second model weights segment for SmolLM2 360M Instruct
 
   openvino-model-server:
     type: standard
@@ -333,6 +346,7 @@ apps:
     command: bin/server.sh
     daemon: simple
     plugs:
+      - fuse-support
       - network-bind
       - hardware-observe
       - opengl
