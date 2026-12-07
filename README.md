@@ -54,14 +54,10 @@ make build
 make install
 ```
 
-For the split OpenVINO model, connect both interfaces and restart the server:
+For the split OpenVINO model, connect `fuse-support` and restart the server:
 ```shell
 sudo snap connect smollm2:fuse-support
-sudo snap connect smollm2:fuse-unmount
 sudo snap restart smollm2.server
 ```
 
-`fuse-support` allows modelctl to mount the read-only weights but does not allow it to unmount them.
-The `fuse-unmount` plug restricts the unmount permission to modelctl's mountpoints under `$SNAP_COMMON/modelctl/fuse/`.
-Snapd's `mount-control` interface also grants the mount rule declared in the plug; it cannot grant unmount-only access or filter unmounts by filesystem type.
-Store distribution requires approval for this privileged interface.
+Service restarts leave stale mounts attached until reboot. The next OpenVINO service start removes the empty mountpoint directories under `$SNAP_COMMON/modelctl/fuse/`.
