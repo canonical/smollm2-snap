@@ -208,15 +208,15 @@ parts:
       cp -rf --archive --link --no-dereference "$CRAFT_PART_SRC"/* "$CRAFT_PART_INSTALL"
 
       ov_dir="$CRAFT_PART_INSTALL/smollm2-360m-int8-ov"
-      mv -- "$ov_dir/openvino_model-00002-of-00002.bin" "$CRAFT_PART_INSTALL/"
-      mkdir -p -- "$ov_dir-1-of-2"
-      mv -- "$ov_dir"/* "$ov_dir-1-of-2/"
+      mkdir -p "$ov_dir-1-of-2" "$ov_dir-2-of-2"
+      mv "$ov_dir/openvino_model-00002-of-00002.bin" "$ov_dir-2-of-2/"
+      mv "$ov_dir"/* "$ov_dir-1-of-2/"
     organize:
       "llamacpp/*": (component/llamacpp)
       "llamacpp-cuda/*": (component/llamacpp-cuda)
       "smollm2-135m-q4-k-m-gguf/*": (component/smollm2-135m-q4-k-m-gguf)
-      "openvino_model-00002-of-00002.bin": (component/smollm2-360m-int8-ov-2-of-2)
-      "smollm2-360m-int8-ov-1-of-2": (component/smollm2-360m-int8-ov-1-of-2)
+      "smollm2-360m-int8-ov-1-of-2/*": (component/smollm2-360m-int8-ov-1-of-2)
+      "smollm2-360m-int8-ov-2-of-2/*": (component/smollm2-360m-int8-ov-2-of-2)
 
     prime:
       # Exclude everything not explicitly organized
