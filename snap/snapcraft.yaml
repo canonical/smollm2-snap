@@ -66,6 +66,15 @@ plugs:
   # To allow side-loading models into server (root daemon) from user home directory
   home:
     read: all
+  fuse-unmount:
+    interface: mount-control
+    mount:
+      # modelctl mounts via fuse-support; this adds unmount access only at its mountpoints.
+      - what: /dev/fuse
+        where: $SNAP_COMMON/modelctl/fuse/mount-[0-9]*
+        type: [fuse]
+        persistent: false
+        options: [ro, nosuid, nodev]
 
 environment:
   SNAP_COMPONENTS: /snap/$SNAP_INSTANCE_NAME/components/$SNAP_REVISION
@@ -347,6 +356,7 @@ apps:
     daemon: simple
     plugs:
       - fuse-support
+      - fuse-unmount
       - network-bind
       - hardware-observe
       - opengl
