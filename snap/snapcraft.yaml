@@ -244,13 +244,17 @@ parts:
     organize:
       "*": (component/llamacpp-cuda)
 
+  # OVMS built against the openvino-toolkit-2404 runtime, from the
+  # openvino-model-server-2404 snap's release tarball:
+  # https://github.com/canonical/openvino-model-server-snap
+  # The tarball holds two relocatable trees:
+  #   ovms/         OVMS, OpenVINO and all their libraries, plus the ovms-env wrapper
+  #   gpu-runtime/  Intel GPU user-space runtime (intel-compute-runtime-bundle)
+  # ovms/bin/ovms-env adds ../gpu-runtime to the library path and sets OCL_ICD_VENDORS.
   openvino-model-server:
     plugin: dump
-    source: https://github.com/openvinotoolkit/model_server/releases/download/v2026.2.1/ovms_ubuntu24_2026.2.1_python_off.tar.gz
-    stage-packages:
-      - on amd64:
-          - libxml2
-          - libcurl4
+    source: https://github.com/canonical/openvino-model-server-snap/releases/download/2026.4.1-rev3/openvino-model-server-2404_2026.4.1_amd64.tar.gz
+    source-checksum: sha256/f75ba764f17bca5d29655ab54010374d562ba086661fc8c9180598a485e730f6
     organize:
       "*": (component/openvino-model-server)
     override-pull: &amd64-only |
@@ -262,23 +266,12 @@ parts:
         # Move license files to be included in the snap, not the component
         license_dir=$CRAFT_PRIME/usr/share/doc/openvino-model-server
         mkdir -p $license_dir
-        mv LICENSE $license_dir/
-        mv thirdparty-licenses $license_dir/
+        mv ovms/LICENSE $license_dir/
+        mv ovms/thirdparty-licenses $license_dir/
         craftctl default
       fi
     override-stage: *amd64-only
     override-prime: *amd64-only
-
-  intel-compute-runtime:
-    source: https://github.com/canonical/intel-compute-runtime-bundle.git
-    source-tag: 26.22.38646.4
-    plugin: make
-    make-parameters:
-      - BUNDLE=intel-compute-runtime
-    build-packages:
-      - wget
-    organize:
-      "*": (component/openvino-model-server)
 
   notice:
     plugin: nil
