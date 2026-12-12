@@ -53,3 +53,11 @@ Build and install snap:
 make build
 make install
 ```
+
+For the split OpenVINO model, connect `fuse-support` and restart the server:
+```shell
+sudo snap connect smollm2:fuse-support
+sudo snap restart smollm2.server
+```
+
+Service restarts leave stale mounts attached until reboot. The next OpenVINO service start removes the empty mountpoint directories under `$SNAP_COMMON/modelctl/fuse/`.

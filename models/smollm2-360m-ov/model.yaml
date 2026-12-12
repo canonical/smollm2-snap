@@ -12,7 +12,53 @@ capabilities:
   - text
 
 components:
-  - smollm2-360m-int8-ov
+  - smollm2-360m-int8-ov-1-of-2
+  - smollm2-360m-int8-ov-2-of-2
 
 environment:
-  - MODEL_PATH=$SNAP_COMPONENTS/smollm2-360m-int8-ov
+  - MODEL_DIR=/tmp/smollm2-360m-int8-ov
+  - MODEL_PATH=$MODEL_DIR
+
+layout:
+  $MODEL_DIR/README.md:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/README.md
+  $MODEL_DIR/all_results.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/all_results.json
+  $MODEL_DIR/config.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/config.json
+  $MODEL_DIR/eval_results.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/eval_results.json
+  $MODEL_DIR/generation_config.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/generation_config.json
+  $MODEL_DIR/graph.pbtxt:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/graph.pbtxt
+  $MODEL_DIR/openvino_config.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/openvino_config.json
+  $MODEL_DIR/openvino_detokenizer.bin:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/openvino_detokenizer.bin
+  $MODEL_DIR/openvino_detokenizer.xml:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/openvino_detokenizer.xml
+
+  $MODEL_DIR/openvino_model.bin:
+    fuse:
+      - $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/openvino_model-00001-of-00002.bin
+      - $SNAP_COMPONENTS/smollm2-360m-int8-ov-2-of-2/openvino_model-00002-of-00002.bin
+
+  $MODEL_DIR/openvino_model.xml:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/openvino_model.xml
+  $MODEL_DIR/openvino_tokenizer.bin:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/openvino_tokenizer.bin
+  $MODEL_DIR/openvino_tokenizer.xml:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/openvino_tokenizer.xml
+  $MODEL_DIR/special_tokens_map.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/special_tokens_map.json
+  $MODEL_DIR/tokenizer.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/tokenizer.json
+  $MODEL_DIR/tokenizer_config.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/tokenizer_config.json
+  $MODEL_DIR/train_results.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/train_results.json
+  $MODEL_DIR/trainer_state.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/trainer_state.json
+  $MODEL_DIR/vocab.json:
+    symlink: $SNAP_COMPONENTS/smollm2-360m-int8-ov-1-of-2/vocab.json

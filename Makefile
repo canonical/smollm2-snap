@@ -63,10 +63,15 @@ download-model-135m:
 		SmolLM2-135M-Instruct-Q4_K_M.gguf \
 		--local-dir model-weights/smollm2-135m-q4-k-m-gguf/
 
+download-model-360m-ov: private MODEL_360M_OV_DIR := model-weights/smollm2-360m-int8-ov
 download-model-360m-ov:
 	@echo "Downloading SmolLM2-360M-Instruct OpenVINO INT8 model weights..."
 	$(hf) download AIFunOver/SmolLM2-360M-Instruct-openvino-8bit \
 		--revision 4d5c9cbb82354e2f0929283ac5fa187761f43332 \
-		--local-dir model-weights/smollm2-360m-int8-ov/
+		--local-dir "$(MODEL_360M_OV_DIR)/"
+	@echo "Splitting openvino_model.bin into two parts..."
+	split --number=2 --numeric-suffixes=1 --suffix-length=5 --additional-suffix=-of-00002.bin \
+		"$(MODEL_360M_OV_DIR)/openvino_model.bin" "$(MODEL_360M_OV_DIR)/openvino_model-"
+	rm -- "$(MODEL_360M_OV_DIR)/openvino_model.bin"
 	@echo "OVMS writes graph.pbtxt at runtime; pointing it to /tmp because component files are read-only..."
-	ln -sf /tmp/smollm2-360m-int8-ov-graph.pbtxt model-weights/smollm2-360m-int8-ov/graph.pbtxt
+	ln -sf /tmp/smollm2-360m-int8-ov-graph.pbtxt "$(MODEL_360M_OV_DIR)/graph.pbtxt"
