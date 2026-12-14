@@ -11,12 +11,10 @@ servers:
     protocol: http
     base-path: /v3
 
+# ovms/bin/ovms-env sets LD_LIBRARY_PATH and OCL_ICD_VENDORS for ovms and the
+# bundled gpu-runtime, so only PATH is needed here.
 environment:
-  - PATH=$PATH:$SNAP_COMPONENTS/openvino-model-server/bin
-  - LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SNAP_COMPONENTS/openvino-model-server/lib
-  - LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SNAP_COMPONENTS/openvino-model-server/usr/lib/$ARCH_TRIPLET
-  - LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SNAP_COMPONENTS/openvino-model-server/usr/local/lib
-  - LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SNAP/usr/local/lib
+  - PATH=$PATH:$SNAP_COMPONENTS/openvino-model-server/ovms/bin
 
 components:
   - openvino-model-server
